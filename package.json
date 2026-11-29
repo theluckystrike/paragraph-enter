@@ -1,7 +1,10 @@
 {
 	"name": "paragraph-enter",
-	"repository": {"type": "git", "url": "theluckystrike/paragraph-enter.git"},
-	"version": "1.0.0",
+	"repository": {
+		"type": "git",
+		"url": "theluckystrike/paragraph-enter.git"
+	},
+	"version": "1.0.1",
 	"private": true,
 	"description": "Press Enter once to start a new paragraph, and use Shift-Enter for a line break.",
 	"main": "main.js",
@@ -32,7 +35,7 @@
 		"@wdio/mocha-framework": "^9.32.0",
 		"esbuild": "^0.28.2",
 		"eslint": "^9.39.5",
-		"eslint-plugin-obsidianmd": "^0.4.2",
+		"eslint-plugin-obsidianmd": "^0.6.0",
 		"globals": "^17.13.0",
 		"happy-dom": "^20.14.6",
 		"jiti": "^2.7.0",

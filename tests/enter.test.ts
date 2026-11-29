@@ -59,3 +59,14 @@ describe('bounded scan', () => {
 		expect(Math.min(...read)).toBeGreaterThanOrEqual(spy.count - 1 - LOOK_BACK);
 	});
 });
+
+describe('block quotes keep default Enter', () => {
+	it('passes Enter through inside quotes with or without a space, on empty quote lines, and on lazy continuations', () => {
+		expect(enterAction('> Lists, tasks, quotes, callouts', 22, on)).toBe('default');
+		expect(enterAction('> Lists, tasks, quotes\n> , callouts', 25, on)).toBe('default');
+		expect(enterAction('> Lists, tasks, quotes\n> ', 25, on)).toBe('default');
+		expect(enterAction('>After following B. If it works', 20, on)).toBe('default');
+		expect(enterAction('>After following B.\nIf it works', 20, on)).toBe('default');
+		expect(enterAction('>After following B.\nIf it works', 25, on)).toBe('default');
+	});
+});

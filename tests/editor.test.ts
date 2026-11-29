@@ -73,8 +73,14 @@ describe('keymap in an editor view', () => {
 	it('an IME key event passes Enter on', () => {
 		const v = makeView('Hello', 5);
 		expect(press(v, 'Enter', { isComposing: true })).toBe(false);
+		expect(press(v, 'Unidentified')).toBe(false);
 		expect(v.state.doc.toString()).toBe('Hello');
 		expect(press(v, 'Enter')).toBe(true);
+	});
+	it('a block quote line passes Enter to the default keymap', () => {
+		const v = makeView('> Lists, tasks, quotes\n> , callouts', 25);
+		expect(press(v, 'Enter')).toBe(false);
+		expect(v.state.doc.toString()).toBe('> Lists, tasks, quotes\n> , callouts');
 	});
 	it('an active composition in the view passes Enter on', () => {
 		const v = makeView('Hello', 5);

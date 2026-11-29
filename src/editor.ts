@@ -16,7 +16,7 @@ export interface EnterHost {
  * Token names of the Obsidian Markdown parser that mark a block where Enter keeps its default.
  * A node name joins its tokens with "_" (for example "formatting_formatting-list_list-1").
  */
-const BLOCK_TOKEN = /^(hmd-codeblock|formatting-code-block|hmd-frontmatter|math-block|formatting-math-begin|hmd-table-sep|hmd-html-begin|hmd-callout|hmd-footnote|formatting-list|formatting-task|formatting-quote|formatting-header|(quote|header|list)(-\d+)?)$/;
+const BLOCK_TOKEN = /^(hmd-codeblock|formatting-code-block|hmd-frontmatter|math-block|formatting-math-begin|hmd-table-sep|hmd-html-begin|hmd-callout|hmd-footnote|formatting-list|formatting-task|formatting-quote|formatting-header|HyperMD-quote|(quote|header|list)(-\d+)?)$/;
 const CURSOR_TOKEN = /^(comment|hmd-codeblock|math-block|hmd-frontmatter)$/;
 
 function tokens(name: string): string[] { return name.split(/[_ ]/); }
@@ -108,7 +108,7 @@ export function paragraphEnterExtension(host: EnterHost): Extension {
 	return [
 		// Runs before every keymap. It records whether this key event belongs to an IME composition.
 		Prec.highest(EditorView.domEventHandlers({
-			keydown(event) { composingKey = event.isComposing || event.key === 'Process'; return false; },
+			keydown(event) { composingKey = event.isComposing || event.key === 'Process' || event.key === 'Unidentified'; return false; },
 		})),
 		Prec.high(keymap.of([
 			{ key: 'Enter', run: run('Enter') },

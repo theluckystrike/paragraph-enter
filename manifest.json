@@ -1,7 +1,7 @@
 {
 	"id": "paragraph-enter",
 	"name": "Paragraph Enter",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.13.4",
 	"description": "Press Enter once to start a new paragraph, and use Shift-Enter for a line break.",
 	"author": "Michael Lip",
