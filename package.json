@@ -4,7 +4,7 @@
 		"type": "git",
 		"url": "theluckystrike/paragraph-enter.git"
 	},
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"private": true,
 	"description": "Press Enter once to start a new paragraph, and use Shift-Enter for a line break.",
 	"main": "main.js",
