@@ -109,9 +109,16 @@ Plugins that handle Enter in lists, such as outliners, keep working, because Par
 
 The manifest allows mobile, because the plugin uses only the editor API. Obsidian has no status bar on phones, so use the toggle command there. Some phone keyboards, such as many Android keyboards, keep the current word in composition until you press Enter or a space. Enter right after such a word then runs the default Enter and gives one line break, while Enter after a space gives a new paragraph. The plugin never changes text during a composition. This was not tested on a physical phone or tablet.
 
-### What was tested?
+## NoteMods Pro
 
-Unit tests run every rule against 50 golden cases and against a real CodeMirror editor with history. End-to-end tests type in a real Obsidian, versions 1.13.4 and 1.14.5, in Live Preview and Source mode. They check two paragraphs in Reading view, link suggestions, lists, tasks, quotes, headings, code, a Live Preview table, composition events, Shift+Enter, Undo and the toggle. Real input method editors and real Vim keys were not tested. Canvas cards and the Properties editor are outside the scope of this version.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
+
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
+
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
