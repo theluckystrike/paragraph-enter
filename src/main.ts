@@ -1,5 +1,5 @@
 import { Notice, Plugin, type Editor } from 'obsidian';
-import { LINE_BREAKS } from './enter';
+import { LINE_BREAKS, isLineBreakStyle } from './enter';
 import { paragraphEnterExtension } from './editor';
 import { DEFAULT_SETTINGS, ParagraphEnterSettingTab, normalizeSettings, type ParagraphEnterSettings } from './settings';
 import { setupHello } from './hello/index';
@@ -11,14 +11,17 @@ export const WELCOME = `Paragraph Enter is on. Enter now starts a new paragraph 
 export default class ParagraphEnterPlugin extends Plugin {
 	settings: ParagraphEnterSettings = { ...DEFAULT_SETTINGS };
 	statusEl: HTMLElement | null = null;
+	private unloaded = false;
 
 	async onload(): Promise<void> {
+		this.unloaded = false;
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
 		setupHello(this, WHATS_NEW);
 		await this.loadSettings();
+		if (this.unloaded) return;
 		this.addSettingTab(new ParagraphEnterSettingTab(this.app, this));
 		this.registerEditorExtension(paragraphEnterExtension({
-			enabled: () => this.settings.enabled,
+			enabled: () => !this.unloaded && this.settings.enabled,
 			lineBreakStyle: () => this.settings.lineBreakStyle,
 		}));
 
@@ -39,15 +42,20 @@ export default class ParagraphEnterPlugin extends Plugin {
 		if (!this.settings.welcomed) {
 			this.settings.welcomed = true;
 			await this.saveSettings();
-			this.notify(WELCOME, 15000);
+			if (!this.unloaded) this.notify(WELCOME, 15000);
 		}
 	}
 
-	onunload(): void { this.statusEl = null; }
+	onunload(): void {
+		this.unloaded = true;
+		this.statusEl = null;
+	}
 
 	async toggle(): Promise<void> {
+		if (this.unloaded) return;
 		this.settings.enabled = !this.settings.enabled;
 		await this.saveSettings();
+		if (this.unloaded) return;
 		this.refreshStatus();
 		this.notify(this.settings.enabled ? 'Enter starts a new paragraph.' : 'Enter adds one line break, as in Obsidian without this plugin.');
 	}
@@ -57,10 +65,12 @@ export default class ParagraphEnterPlugin extends Plugin {
 	}
 
 	insertLineBreak(editor: Editor): void {
-		editor.replaceSelection(LINE_BREAKS[this.settings.lineBreakStyle]);
+		const style = isLineBreakStyle(this.settings.lineBreakStyle) ? this.settings.lineBreakStyle : DEFAULT_SETTINGS.lineBreakStyle;
+		editor.replaceSelection(LINE_BREAKS[style]);
 	}
 
 	refreshStatus(): void {
+		if (this.unloaded) return;
 		const el = this.statusEl;
 		if (!el) return;
 		const on = this.settings.enabled;
@@ -70,7 +80,11 @@ export default class ParagraphEnterPlugin extends Plugin {
 	}
 
 	async loadSettings(): Promise<void> {
-		this.settings = normalizeSettings((await this.loadData()) as Partial<ParagraphEnterSettings> | null);
+		try {
+			this.settings = normalizeSettings(await this.loadData());
+		} catch {
+			this.settings = { ...DEFAULT_SETTINGS };
+		}
 	}
 
 	async saveSettings(): Promise<void> {

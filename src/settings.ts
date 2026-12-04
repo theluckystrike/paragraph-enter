@@ -19,8 +19,8 @@ export const DEFAULT_SETTINGS: ParagraphEnterSettings = {
 };
 
 /** Fills gaps and drops bad values from saved data, so old or hand-edited data.json never breaks the plugin. */
-export function normalizeSettings(saved: Partial<ParagraphEnterSettings> | null | undefined): ParagraphEnterSettings {
-	const s = saved ?? {};
+export function normalizeSettings(saved: unknown): ParagraphEnterSettings {
+	const s = (typeof saved === 'object' && saved !== null && !Array.isArray(saved) ? saved : {}) as Partial<ParagraphEnterSettings>;
 	return {
 		enabled: typeof s.enabled === 'boolean' ? s.enabled : DEFAULT_SETTINGS.enabled,
 		lineBreakStyle: isLineBreakStyle(s.lineBreakStyle) ? s.lineBreakStyle : DEFAULT_SETTINGS.lineBreakStyle,

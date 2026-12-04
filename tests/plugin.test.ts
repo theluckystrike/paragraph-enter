@@ -53,4 +53,21 @@ describe('ParagraphEnterPlugin', () => {
 		plugin.insertLineBreak(editor as never);
 		expect(editor.replaceSelection).toHaveBeenCalledWith('  \n');
 	});
+
+	it('handles non-object saved data, loadData failure, and onunload guards cleanly', async () => {
+		expect(normalizeSettings('corrupt')).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings(['not', 'an', 'object'])).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings(42)).toEqual(DEFAULT_SETTINGS);
+
+		const { plugin } = await load({ welcomed: true });
+		plugin.loadData = async () => { throw new Error('disk read failed'); };
+		await plugin.loadSettings();
+		expect(plugin.settings).toEqual(DEFAULT_SETTINGS);
+
+		plugin.onunload();
+		expect(plugin.statusEl).toBeNull();
+		const before = plugin.settings.enabled;
+		await plugin.toggle();
+		expect(plugin.settings.enabled).toBe(before);
+	});
 });

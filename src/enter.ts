@@ -63,13 +63,24 @@ function count(text: string, token: string): number {
 	return n;
 }
 
+/** Strip a leading UTF-8 BOM on line 0 and any trailing CR from CRLF line endings for pattern checks. */
+function cleanLine(raw: string, index: number): string {
+	const noBom = index === 0 && raw.startsWith('\uFEFF') ? raw.slice(1) : raw;
+	return noBom.endsWith('\r') ? noBom.slice(0, -1) : noBom;
+}
+
 /** A line source over a string. Used by the vectors and the tests. */
 export function stringLines(doc: string): LineSource {
 	const lines = doc.split('\n');
 	const starts: number[] = [];
 	let pos = 0;
 	for (const line of lines) { starts.push(pos); pos += line.length + 1; }
-	return { count: lines.length, length: doc.length, text: (i) => lines[i]!, from: (i) => starts[i]! };
+	return {
+		count: lines.length,
+		length: doc.length,
+		text: (i) => lines[i] ?? '',
+		from: (i) => starts[i] ?? doc.length,
+	};
 }
 
 /** The block kind of each line from `first` to `last`, as an array that starts at `first`. */
@@ -77,8 +88,9 @@ export function blockKinds(src: LineSource, first: number, last: number): BlockK
 	const kinds: BlockKind[] = [];
 	let open: BlockKind = null;
 	let fence = '';
-	for (let i = first; i <= last && i < src.count; i++) {
-		const line = src.text(i);
+	const start = Math.max(0, first);
+	for (let i = start; i <= last && i < src.count; i++) {
+		const line = cleanLine(src.text(i), i);
 		if (open === 'frontmatter') {
 			kinds.push('frontmatter');
 			if (line === '---' || line === '...') open = null;
@@ -139,16 +151,16 @@ function context(src: LineSource, index: number): Context {
  * lines that hold only an embed.
  */
 export function isParagraphLine(src: LineSource, index: number, ctx = context(src, index)): boolean {
-	if (index < 0 || index >= src.count) return false;
-	const line = src.text(index);
+	if (!Number.isInteger(index) || index < 0 || index >= src.count) return false;
+	const line = cleanLine(src.text(index), index);
 	if (BLANK.test(line) || ctx.kind(index) !== null) return false;
 	if (HEADING.test(line) || RULE.test(line) || EMBED_ONLY.test(line) || containerLine(line) || line.trimStart().startsWith('|')) return false;
 	// "Text" over "---" or "===" is a heading, not a paragraph.
-	if (index + 1 < src.count && ctx.kind(index + 1) === null && SETEXT.test(src.text(index + 1))) return false;
+	if (index + 1 < src.count && ctx.kind(index + 1) === null && SETEXT.test(cleanLine(src.text(index + 1), index + 1))) return false;
 	// A lazy continuation line belongs to the list or quote above it.
 	let start = index;
 	while (start > ctx.first) {
-		const prev = src.text(start - 1);
+		const prev = cleanLine(src.text(start - 1), start - 1);
 		if (BLANK.test(prev) || ctx.kind(start - 1) !== null || HEADING.test(prev) || RULE.test(prev)) break;
 		if (containerLine(prev) || prev.trimStart().startsWith('|')) return false;
 		start--;
@@ -156,7 +168,7 @@ export function isParagraphLine(src: LineSource, index: number, ctx = context(sr
 	// A table needs a delimiter row. Pipes in a plain paragraph do not make a table.
 	if (line.includes('|')) {
 		for (let i = start; i < src.count && i <= index + 1; i++) {
-			const row = src.text(i);
+			const row = cleanLine(src.text(i), i);
 			if (i > index && (BLANK.test(row) || HEADING.test(row))) break;
 			if (row.includes('-') && row.includes('|') && TABLE_DELIMITER.test(row)) return false;
 		}
@@ -173,10 +185,11 @@ export function isParagraphLine(src: LineSource, index: number, ctx = context(sr
  * blank line below it when more text follows. So text that you type there is its own paragraph.
  */
 export function planEnter(src: LineSource, index: number, col: number, settings: EnterSettings, treeCovers = false): PlanResult {
-	if (!settings.enabled || index < 0 || index >= src.count) return 'default';
+	if (!settings?.enabled || !Number.isInteger(index) || index < 0 || index >= src.count) return 'default';
+	const line = src.text(index);
+	if (!Number.isInteger(col) || col < 0 || col > line.length) return 'default';
 	const ctx = context(src, index);
 	if (ctx.first > 0 && !treeCovers) return 'default';
-	const line = src.text(index);
 	const lineFrom = src.from(index);
 	const lineTo = lineFrom + line.length;
 	const head = lineFrom + col;
@@ -187,7 +200,7 @@ export function planEnter(src: LineSource, index: number, col: number, settings:
 	if (!isParagraphLine(src, index, ctx)) return 'default';
 
 	if (settings.key === 'Shift-Enter') {
-		const style = settings.lineBreakStyle ?? 'newline';
+		const style = isLineBreakStyle(settings.lineBreakStyle) ? settings.lineBreakStyle : 'newline';
 		const insert = LINE_BREAKS[style];
 		// Two spaces mark the break. Spaces that are already before the cursor are replaced, not doubled.
 		const from = style === 'spaces' ? head - (before.length - before.trimEnd().length) : head;
@@ -239,10 +252,10 @@ function apply(doc: string, changes: EnterChange[]): string {
  * Returns "default" or the changes, the new cursor and the document after the change.
  */
 export function enterAction(docBefore: string, cursor: CursorArg, settings: EnterSettings): EnterResult {
-	if (!settings.enabled) return 'default';
-	const anchor = typeof cursor === 'number' ? cursor : cursor.anchor;
-	const head = typeof cursor === 'number' ? cursor : (cursor.head ?? cursor.anchor);
-	if (anchor !== head || head < 0 || head > docBefore.length) return 'default';
+	if (!settings?.enabled || typeof docBefore !== 'string') return 'default';
+	const anchor = typeof cursor === 'number' ? cursor : cursor?.anchor;
+	const head = typeof cursor === 'number' ? cursor : (cursor?.head ?? cursor?.anchor);
+	if (!Number.isInteger(anchor) || !Number.isInteger(head) || anchor !== head || head < 0 || head > docBefore.length) return 'default';
 	const src = stringLines(docBefore);
 	let index = src.count - 1;
 	while (index > 0 && src.from(index) > head) index--;

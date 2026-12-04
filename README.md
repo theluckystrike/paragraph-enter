@@ -44,7 +44,7 @@ With the "Two spaces" style, spaces before the cursor are replaced, so the line 
 
 ### Lists, code and other blocks keep the default
 
-The plugin acts only in a plain paragraph line. It reads the Markdown context from the Obsidian syntax tree and from the lines near the cursor. Vim mode, open suggestion popups and table cell editors are checked on the editor elements. In these places, Enter does what core Obsidian does:
+The plugin acts only in a plain paragraph line. It reads the Markdown context from the Obsidian syntax tree and from the lines near the cursor. Vim mode, open suggestion popups and table cell editors are checked on the editor elements. In these places, Enter does what core Obsidian does.
 
 - List items and tasks, where Enter continues the list.
 - Blockquotes and callouts.
@@ -109,19 +109,9 @@ Plugins that handle Enter in lists, such as outliners, keep working, because Par
 
 The manifest allows mobile, because the plugin uses only the editor API. Obsidian has no status bar on phones, so use the toggle command there. Some phone keyboards, such as many Android keyboards, keep the current word in composition until you press Enter or a space. Enter right after such a word then runs the default Enter and gives one line break, while Enter after a space gives a new paragraph. The plugin never changes text during a composition. This was not tested on a physical phone or tablet.
 
-## NoteMods Pro
-
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the $15 founding tier is closed. The current lifetime price is $29 once on [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565), before the next tier moves to $49 and then $79.
-
-| Plan | Price | Included |
-| --- | --- | --- |
-| Free | $0 | Core features with no account required |
-| NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
-
-Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 ## Payment, account and network
 
-Paragraph Enter is free. It takes no payment and needs no account. The code makes no network requests and has no telemetry. It sends no note text, file names or other vault data anywhere. The only links are in the What's new tab and the settings card, and they open notemods.com in your browser only when you select them.
+Paragraph Enter is free. It takes no payment and needs no account. The code makes no network requests and has no telemetry. It sends no note text, file names or other vault data anywhere. The only links are in the What's new tab and the settings card, and they open notemods.com in your browser only when you select them. Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Support
 

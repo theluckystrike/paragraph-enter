@@ -70,3 +70,30 @@ describe('block quotes keep default Enter', () => {
 		expect(enterAction('>After following B.\nIf it works', 25, on)).toBe('default');
 	});
 });
+
+describe('defensive edge cases', () => {
+	it('recognizes front matter and headings after a UTF-8 BOM and with CRLF endings', () => {
+		const bomFrontmatter = '\uFEFF---\r\ntitle: Test\r\n---\r\nParagraph';
+		expect(enterAction(bomFrontmatter, bomFrontmatter.indexOf('Test') + 4, on)).toBe('default');
+		expect(enterAction('\uFEFF# Heading', 10, on)).toBe('default');
+		expect(enterAction('\uFEFF- list item', 11, on)).toBe('default');
+	});
+
+	it('returns default on NaN, negative, or out-of-range cursor and column values', () => {
+		const src = stringLines('Hello world');
+		expect(planEnter(src, 0, Number.NaN, on)).toBe('default');
+		expect(planEnter(src, 0, -1, on)).toBe('default');
+		expect(planEnter(src, 0, 99, on)).toBe('default');
+		expect(planEnter(src, Number.NaN, 5, on)).toBe('default');
+		expect(enterAction('Hello', Number.NaN, on)).toBe('default');
+		expect(enterAction('Hello', Number.POSITIVE_INFINITY, on)).toBe('default');
+	});
+
+	it('falls back to newline when Shift-Enter receives an invalid lineBreakStyle at runtime', () => {
+		const res = enterAction('Hello', 5, { enabled: true, key: 'Shift-Enter', lineBreakStyle: 'bogus' as never });
+		expect(res).not.toBe('default');
+		if (res !== 'default') {
+			expect(res.doc).toBe('Hello\n');
+		}
+	});
+});

@@ -33,6 +33,7 @@ function hasToken(state: EditorState, pos: number, side: -1 | 1, test: RegExp, t
  * callout or comment. "unknown" when the parser has not reached the line in 20 ms; the text check then decides.
  */
 export function treeContext(state: EditorState, pos: number): 'ok' | 'block' | 'unknown' {
+	if (!Number.isInteger(pos) || pos < 0 || pos > state.doc.length) return 'unknown';
 	const line = state.doc.lineAt(pos);
 	const tree = ensureSyntaxTree(state, line.to, 20) ?? syntaxTree(state);
 	if (tree.length < line.to) return 'unknown';
@@ -59,12 +60,13 @@ export function nestedEditor(view: EditorView): boolean {
 
 /** Vim adds cm-vimMode to the scroller in normal, visual and replace mode, and removes it in insert mode. */
 export function vimBlocks(view: EditorView): boolean {
-	return view.scrollDOM.classList.contains('cm-vimMode') || view.dom.classList.contains('cm-vimMode');
+	return Boolean(view.scrollDOM?.classList.contains('cm-vimMode') || view.dom?.classList.contains('cm-vimMode'));
 }
 
 /** An open editor suggestion (links, tags, slash commands, other plugins) owns Enter. */
 export function suggestionOpen(view: EditorView): boolean {
-	const doc = view.dom.ownerDocument;
+	const doc = view.dom?.ownerDocument;
+	if (!doc) return false;
 	return Array.from(doc.querySelectorAll('.suggestion-container')).some((el) => el.isConnected && el.getClientRects().length > 0);
 }
 
